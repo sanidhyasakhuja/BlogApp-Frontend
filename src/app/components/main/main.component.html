@@ -1,0 +1,37 @@
+<nav class="navbar">
+  <!-- Logo and App Name (Left-Aligned) -->
+  <div class="navbar-logo">
+    <img src="/favicon.ico" alt="App Logo" class="logo" />
+    <span class="app-name">BlogApp</span>
+  </div>
+
+  <!-- Navbar Menu (Visible on Larger Screens) -->
+  <ul class="navbar-menu">
+    <li>
+      <a routerLink="/blogs" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeDropdown()">Blogs</a>
+    </li>
+    <li>
+      <a routerLink="/create-post" routerLinkActive="active-link" (click)="closeDropdown()">Create Post</a>
+    </li>
+  </ul>
+
+  <!-- User Profile (Right-Aligned) -->
+  <div class="user-profile" (click)="toggleDropdown($event)">
+    <span class="username" *ngIf="userName">Welcome, {{ userName }}</span>
+    <img src="/user-icon.png" alt="User Icon" class="user-icon" />
+  </div>
+
+  <!-- Dropdown Menu for User Actions -->
+  <div *ngIf="isDropdownVisible" class="dropdown-menu">
+    <a routerLink="/user-post" (click)="closeDropdown()" routerLinkActive="active-link">View Your Posts</a>
+
+    <a *ngIf="isAdmin()" routerLink="/view-post-categories" routerLinkActive="active-link" (click)="closeDropdown()">View Post Categories</a>
+
+    <a (click)="logout()">Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+  <router-outlet></router-outlet>
+</div>
