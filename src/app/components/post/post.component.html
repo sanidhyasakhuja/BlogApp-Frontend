@@ -1,0 +1,89 @@
+<!-- Sort and Page Size Controls -->
+<div class="controls">
+    <label for="pageSize">Page Size:</label>
+    <select id="pageSize" [(ngModel)]="pageSize" (change)="changePageSize(pageSize)">
+        <option *ngFor="let size of [3, 5, 10]" [value]="size">{{ size }}</option>
+    </select>
+
+    <label for="sortBy">Sort By:</label>
+    <select id="sortBy" [(ngModel)]="sortBy" (change)="changeSorting(sortBy, sortType)">
+        <option value="id">Latest</option>
+        <option value="title">Title</option>
+        <option value="postedDate">Date</option>
+    </select>
+
+    <label for="sortType">Sort Type:</label>
+    <select id="sortType" [(ngModel)]="sortType" (change)="changeSorting(sortBy, sortType)">
+        <option value="desc">Descending</option>
+        <option value="asc">Ascending</option>
+    </select>
+</div>
+
+
+<div *ngFor="let post of posts" class="post-card">
+    <div class="post-header">
+        <h3>{{ post.title }}</h3>
+        <small>Posted on {{ post.postedDate }} by {{ post.user.username }}</small>
+        <span *ngIf="post.user.username === loggedInUsername" class="delete-post-icon">
+            <img 
+              src="/delete-post-icon.png" 
+              alt="Delete" 
+              title="Delete Post" 
+              class="delete-post-image"
+              (click)="confirmDeletePost(post.id)" />
+          </span>
+    </div>
+
+    <!-- Post body with image and content side by side -->
+    <div class="post-body">
+        <div *ngIf="post.imageUrl" class="post-image">
+            <img [src]="post.imageUrl" alt="Post Image" />
+        </div>
+
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+        </div>
+    </div>
+
+    <!-- Button container to align buttons to the right -->
+    <div class="button-container">
+        <!-- Button to show/hide comments (optional) -->
+        <button (click)="toggleComments(post)">View Comments</button>
+
+        <!-- Button to trigger comment input form -->
+        <button (click)="onAddComment(post.id)">Add Comment</button>
+    </div>
+
+    <div *ngIf="post.showComments" class="comments-section">
+        <h4>Comments:</h4>
+        <ul>
+            <li *ngFor="let comment of post.comments">
+                <strong>{{ comment.commentedBy }}</strong>: {{ comment.content }}
+                <span *ngIf="comment.commentedBy === loggedInUsername" class="delete-icon">
+                    <img src="/delete-icon.png" alt="Delete" title="Delete Comment" class="delete-image"
+                        (click)="confirmDeleteComment(comment.id)" />
+                </span>
+            </li>
+        </ul>
+        <div *ngIf="post.comments.length === 0">
+            <p>No comments available.</p>
+        </div>
+    </div>
+
+    <!-- Comment input form, shown when 'Add Comment' is clicked -->
+    <div *ngIf="showCommentInput && selectedPostId === post.id" class="comment-form">
+        <textarea [(ngModel)]="currentComment" placeholder="Write your comment..."></textarea>
+        <div class="button-container">
+            <button (click)="submitComment()">Submit Comment</button>
+            <button class="cancel-button" (click)="cancelComment()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="pagination-controls">
+    <button (click)="changePage(pageNumber - 1)" [disabled]="pageNumber === 1">Previous</button>
+    <span *ngFor="let page of [].constructor(totalPages); let i = index" (click)="changePage(i + 1)">
+        <button [class.active]="pageNumber === i + 1">{{ i + 1 }}</button>
+    </span>
+    <button (click)="changePage(pageNumber + 1)" [disabled]="pageNumber === totalPages">Next</button>
+</div>
